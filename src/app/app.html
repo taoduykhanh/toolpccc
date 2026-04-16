@@ -1,0 +1,31 @@
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">🔥</div>
+      <div>
+        <div class="brand-title">Hồ sơ PCCC</div>
+        <div class="brand-sub">NĐ 105/2025/NĐ-CP</div>
+      </div>
+    </div>
+    <nav class="nav">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">
+        <span class="icon">📊</span> Tổng quan
+      </a>
+      <a routerLink="/co-so" routerLinkActive="active">
+        <span class="icon">🏢</span> Cơ sở
+      </a>
+      <a routerLink="/huong-dan" routerLinkActive="active">
+        <span class="icon">📘</span> Hướng dẫn
+      </a>
+      <a routerLink="/backup" routerLinkActive="active">
+        <span class="icon">💾</span> Sao lưu / Khôi phục
+      </a>
+    </nav>
+    <div class="footer">
+      <div class="muted">v0.1 · dữ liệu lưu local</div>
+    </div>
+  </aside>
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

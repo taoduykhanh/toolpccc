@@ -1,0 +1,62 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Danh sách cơ sở</h1>
+      <p class="muted">Quản lý cơ sở và hồ sơ PCCC theo NĐ 105/2025/NĐ-CP</p>
+    </div>
+    <a routerLink="/co-so/moi"><button class="btn-primary">+ Thêm cơ sở</button></a>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <input type="text" placeholder="Tìm theo tên, địa chỉ, người đại diện..." [ngModel]="search()" (ngModelChange)="search.set($event)" style="max-width: 320px" />
+      <div class="muted">{{ filtered.length }} / {{ all().length }} cơ sở</div>
+    </div>
+    @if (all().length === 0) {
+      <div class="card-body">
+        <div class="empty">
+          Chưa có cơ sở nào.
+          <br><br>
+          <a routerLink="/co-so/moi"><button class="btn-primary">+ Tạo cơ sở đầu tiên</button></a>
+        </div>
+      </div>
+    } @else {
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Tên cơ sở</th>
+            <th>Địa chỉ</th>
+            <th>Người đại diện</th>
+            <th>Phụ trách PCCC</th>
+            <th>Diện</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cs of filtered; track cs.id) {
+            <tr>
+              <td>
+                <strong>{{ cs.tenCoSo }}</strong>
+                @if (cs.maSoThue) { <div class="muted">MST: {{ cs.maSoThue }}</div> }
+              </td>
+              <td class="muted" style="max-width: 280px">{{ cs.diaChi }}</td>
+              <td>{{ cs.nguoiDaiDien }}<div class="muted">{{ cs.sdtNguoiDaiDien }}</div></td>
+              <td>{{ cs.nguoiPhuTrachPCCC || '-' }}</td>
+              <td>
+                @if (cs.thuocDienThamDuyet) { <span class="badge badge-info" title="Thẩm duyệt">TD</span> }
+                @if (cs.thuocDienBaoHiemChayNo) { <span class="badge badge-info" title="Bảo hiểm CN">BH</span> }
+                @if (cs.thuocDienThanhLapDoi) { <span class="badge badge-info" title="Đội PCCC">Đội</span> }
+              </td>
+              <td>
+                <div class="row">
+                  <a [routerLink]="['/co-so', cs.id]"><button class="btn-sm">Mở</button></a>
+                  <button class="btn-sm btn-danger" (click)="remove(cs)">Xóa</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>

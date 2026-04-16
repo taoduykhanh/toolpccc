@@ -1,0 +1,610 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="breadcrumb"><a routerLink="/co-so">← Danh sách cơ sở</a></div>
+      <h1>{{ isNew() ? 'Thêm cơ sở mới' : coSo().tenCoSo || 'Cơ sở' }}</h1>
+      @if (!isNew() && coSo().diaChi) {
+        <p class="muted">{{ coSo().diaChi }}</p>
+      }
+    </div>
+  </div>
+
+  @if (message(); as m) {
+    <div class="alert" [class.alert-success]="m.type==='success'" [class.alert-danger]="m.type==='danger'">{{ m.text }}</div>
+  }
+
+  <div class="tabs">
+    <button [class.active]="tab()==='thong-tin'" (click)="setTab('thong-tin')">Thông tin</button>
+    <button [class.active]="tab()==='tai-lieu'" (click)="setTab('tai-lieu')" [disabled]="isNew()">Tài liệu đính kèm</button>
+    <button [class.active]="tab()==='doi-pccc'" (click)="setTab('doi-pccc')" [disabled]="isNew()">Đội PCCC</button>
+    <button [class.active]="tab()==='noi-quy'" (click)="setTab('noi-quy')" [disabled]="isNew()">Nội quy</button>
+    <button [class.active]="tab()==='pc04'" (click)="setTab('pc04')" [disabled]="isNew()">Báo cáo PC04</button>
+    <button [class.active]="tab()==='xuat'" (click)="setTab('xuat')" [disabled]="isNew()">Xuất hồ sơ</button>
+  </div>
+
+  <!-- ===== Thông tin ===== -->
+  @if (tab() === 'thong-tin') {
+    <div class="card">
+      <div class="card-header"><h2>Thông tin cơ sở (Mẫu PC01)</h2></div>
+      <div class="card-body">
+        <div class="section-title">1. Thông tin chung</div>
+        <div class="form-grid">
+          <div class="full">
+            <label class="required">Tên cơ sở</label>
+            <input [ngModel]="coSo().tenCoSo" (ngModelChange)="updateCoSo('tenCoSo', $event)" />
+          </div>
+          <div>
+            <label>Tên viết tắt</label>
+            <input [ngModel]="coSo().tenVietTat" (ngModelChange)="updateCoSo('tenVietTat', $event)" />
+          </div>
+          <div>
+            <label>Mã số thuế</label>
+            <input [ngModel]="coSo().maSoThue" (ngModelChange)="updateCoSo('maSoThue', $event)" />
+          </div>
+          <div class="full">
+            <label>Tên doanh nghiệp / tổ chức chủ quản</label>
+            <input [ngModel]="coSo().tenDoanhNghiep" (ngModelChange)="updateCoSo('tenDoanhNghiep', $event)" />
+          </div>
+          <div class="full">
+            <label class="required">Địa chỉ</label>
+            <input [ngModel]="coSo().diaChi" (ngModelChange)="updateCoSo('diaChi', $event)" />
+          </div>
+          <div>
+            <label>Xã / Phường</label>
+            <input [ngModel]="coSo().xaPhuong" (ngModelChange)="updateCoSo('xaPhuong', $event)" />
+          </div>
+          <div>
+            <label>Quận / Huyện</label>
+            <input [ngModel]="coSo().quanHuyen" (ngModelChange)="updateCoSo('quanHuyen', $event)" />
+          </div>
+          <div>
+            <label>Tỉnh / Thành phố</label>
+            <input [ngModel]="coSo().tinhThanh" (ngModelChange)="updateCoSo('tinhThanh', $event)" />
+          </div>
+          <div>
+            <label>Loại hình hoạt động</label>
+            <input [ngModel]="coSo().loaiHinhHoatDong" (ngModelChange)="updateCoSo('loaiHinhHoatDong', $event)" placeholder="VD: Kinh doanh siêu thị / Nhà xưởng / Văn phòng..." />
+          </div>
+        </div>
+
+        <div class="section-title">2. Người đại diện</div>
+        <div class="form-grid">
+          <div>
+            <label class="required">Họ tên</label>
+            <input [ngModel]="coSo().nguoiDaiDien" (ngModelChange)="updateCoSo('nguoiDaiDien', $event)" />
+          </div>
+          <div>
+            <label>Chức vụ</label>
+            <input [ngModel]="coSo().chucVuNguoiDaiDien" (ngModelChange)="updateCoSo('chucVuNguoiDaiDien', $event)" placeholder="Giám đốc / Chủ cơ sở..." />
+          </div>
+          <div>
+            <label>Số điện thoại</label>
+            <input [ngModel]="coSo().sdtNguoiDaiDien" (ngModelChange)="updateCoSo('sdtNguoiDaiDien', $event)" />
+          </div>
+          <div>
+            <label>Email</label>
+            <input type="email" [ngModel]="coSo().emailLienHe" (ngModelChange)="updateCoSo('emailLienHe', $event)" />
+          </div>
+        </div>
+
+        <div class="section-title">3. Người phụ trách PCCC tại cơ sở</div>
+        <div class="form-grid">
+          <div>
+            <label>Họ tên</label>
+            <input [ngModel]="coSo().nguoiPhuTrachPCCC" (ngModelChange)="updateCoSo('nguoiPhuTrachPCCC', $event)" />
+          </div>
+          <div>
+            <label>Chức vụ</label>
+            <input [ngModel]="coSo().chucVuNguoiPhuTrach" (ngModelChange)="updateCoSo('chucVuNguoiPhuTrach', $event)" />
+          </div>
+          <div>
+            <label>Số điện thoại</label>
+            <input [ngModel]="coSo().sdtNguoiPhuTrach" (ngModelChange)="updateCoSo('sdtNguoiPhuTrach', $event)" />
+          </div>
+        </div>
+
+        <div class="section-title">4. Quy mô công trình</div>
+        <div class="form-grid">
+          <div>
+            <label>Diện tích xây dựng (m²)</label>
+            <input type="number" [ngModel]="coSo().dienTichXayDung" (ngModelChange)="updateCoSo('dienTichXayDung', +$event || undefined)" />
+          </div>
+          <div>
+            <label>Tổng diện tích sàn (m²)</label>
+            <input type="number" [ngModel]="coSo().dienTichSan" (ngModelChange)="updateCoSo('dienTichSan', +$event || undefined)" />
+          </div>
+          <div>
+            <label>Số tầng cao</label>
+            <input type="number" [ngModel]="coSo().soTang" (ngModelChange)="updateCoSo('soTang', +$event || undefined)" />
+          </div>
+          <div>
+            <label>Số tầng hầm</label>
+            <input type="number" [ngModel]="coSo().soTangHam" (ngModelChange)="updateCoSo('soTangHam', +$event || undefined)" />
+          </div>
+          <div>
+            <label>Chiều cao công trình (m)</label>
+            <input type="number" [ngModel]="coSo().chieuCaoCongTrinh" (ngModelChange)="updateCoSo('chieuCaoCongTrinh', +$event || undefined)" />
+          </div>
+          <div>
+            <label>Năm xây dựng</label>
+            <input type="number" [ngModel]="coSo().namXayDung" (ngModelChange)="updateCoSo('namXayDung', +$event || undefined)" />
+          </div>
+          <div>
+            <label>Số người thường xuyên</label>
+            <input type="number" [ngModel]="coSo().soNguoiThuongXuyen" (ngModelChange)="updateCoSo('soNguoiThuongXuyen', +$event || undefined)" />
+          </div>
+          <div>
+            <label>Số người tối đa</label>
+            <input type="number" [ngModel]="coSo().soNguoiToiDa" (ngModelChange)="updateCoSo('soNguoiToiDa', +$event || undefined)" />
+          </div>
+        </div>
+
+        <div class="section-title">5. Đặc điểm nguy hiểm cháy nổ</div>
+        <div class="form-grid">
+          <div>
+            <label>Hạng nguy hiểm cháy nổ</label>
+            <select [ngModel]="coSo().hangNguyHiem" (ngModelChange)="updateCoSo('hangNguyHiem', $event)">
+              <option [ngValue]="undefined">-- Chọn --</option>
+              @for (h of hangList; track h) {
+                <option [value]="h">{{ HangNguyHiemLabel[h] }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label>Nhóm cơ sở (Phụ lục III NĐ 105)</label>
+            <input [ngModel]="coSo().nhomCoSo" (ngModelChange)="updateCoSo('nhomCoSo', $event)" placeholder="VD: Phụ lục III mục 5" />
+          </div>
+          <div class="full">
+            <label class="chk">
+              <input type="checkbox" [checked]="coSo().thuocDienThamDuyet" (change)="updateCoSo('thuocDienThamDuyet', $any($event.target).checked)" />
+              Thuộc diện thẩm duyệt thiết kế PCCC
+            </label>
+          </div>
+          <div class="full">
+            <label class="chk">
+              <input type="checkbox" [checked]="coSo().thuocDienBaoHiemChayNo" (change)="updateCoSo('thuocDienBaoHiemChayNo', $any($event.target).checked)" />
+              Thuộc diện bảo hiểm cháy nổ bắt buộc
+            </label>
+          </div>
+          <div class="full">
+            <label class="chk">
+              <input type="checkbox" [checked]="coSo().thuocDienThanhLapDoi" (change)="updateCoSo('thuocDienThanhLapDoi', $any($event.target).checked)" />
+              Thuộc diện thành lập Đội PCCC và CNCH cơ sở
+            </label>
+          </div>
+        </div>
+
+        <div class="row-right" style="margin-top: 20px">
+          <a routerLink="/co-so"><button>Hủy</button></a>
+          <button class="btn-primary" (click)="saveCoSo()">{{ isNew() ? 'Tạo cơ sở' : 'Lưu thay đổi' }}</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ===== Tài liệu ===== -->
+  @if (tab() === 'tai-lieu') {
+    <div class="card">
+      <div class="card-header"><h2>Thêm tài liệu</h2></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div>
+            <label>Loại tài liệu</label>
+            <select [ngModel]="addTl().loaiTaiLieu" (ngModelChange)="addTl.update(x => ({...x, loaiTaiLieu: $event}))">
+              @for (l of loaiTaiLieuList; track l) {
+                <option [value]="l">{{ LoaiTaiLieuLabel[l] }}</option>
+              }
+            </select>
+          </div>
+          <div>
+            <label>Tên / mô tả tài liệu</label>
+            <input [ngModel]="addTl().tenTaiLieu" (ngModelChange)="addTl.update(x => ({...x, tenTaiLieu: $event}))" />
+          </div>
+          <div>
+            <label>Số hiệu / số văn bản</label>
+            <input [ngModel]="addTl().soHieu" (ngModelChange)="addTl.update(x => ({...x, soHieu: $event}))" />
+          </div>
+          <div>
+            <label>Cơ quan ban hành</label>
+            <input [ngModel]="addTl().coQuanBanHanh" (ngModelChange)="addTl.update(x => ({...x, coQuanBanHanh: $event}))" />
+          </div>
+          <div>
+            <label>Ngày ban hành</label>
+            <input type="date" [ngModel]="addTl().ngayBanHanh" (ngModelChange)="addTl.update(x => ({...x, ngayBanHanh: $event}))" />
+          </div>
+          <div>
+            <label>Ngày hết hạn (nếu có)</label>
+            <input type="date" [ngModel]="addTl().ngayHetHan" (ngModelChange)="addTl.update(x => ({...x, ngayHetHan: $event}))" />
+          </div>
+          <div class="full">
+            <label>File đính kèm (PDF / ảnh / docx)</label>
+            <input id="tl-file" type="file" (change)="onFile($event)" />
+          </div>
+          <div class="full">
+            <label>Ghi chú</label>
+            <textarea rows="2" [ngModel]="addTl().ghiChu" (ngModelChange)="addTl.update(x => ({...x, ghiChu: $event}))"></textarea>
+          </div>
+        </div>
+        <div class="row-right" style="margin-top: 12px">
+          <button class="btn-primary" (click)="submitTaiLieu()">+ Thêm</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 16px">
+      <div class="card-header"><h2>Danh sách tài liệu ({{ taiLieuList().length }})</h2></div>
+      @if (taiLieuList().length === 0) {
+        <div class="card-body"><div class="empty">Chưa có tài liệu nào.</div></div>
+      } @else {
+        <table class="table">
+          <thead>
+            <tr><th>Loại</th><th>Tên</th><th>Số hiệu</th><th>Ngày BH</th><th>Ngày HH</th><th>File</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (tl of taiLieuList(); track tl.id) {
+              <tr>
+                <td><span class="badge badge-info">{{ LoaiTaiLieuLabel[tl.loaiTaiLieu] }}</span></td>
+                <td><strong>{{ tl.tenTaiLieu }}</strong>@if (tl.coQuanBanHanh) { <div class="muted">{{ tl.coQuanBanHanh }}</div> }</td>
+                <td>{{ tl.soHieu || '-' }}</td>
+                <td>{{ tl.ngayBanHanh || '-' }}</td>
+                <td>{{ tl.ngayHetHan || '-' }}</td>
+                <td class="muted">{{ tl.fileName || '(không có)' }}</td>
+                <td>
+                  <div class="row">
+                    @if (tl.fileName) { <button class="btn-sm" (click)="downloadTaiLieu(tl)">Tải</button> }
+                    <button class="btn-sm btn-danger" (click)="deleteTaiLieu(tl)">Xóa</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </div>
+  }
+
+  <!-- ===== Đội PCCC ===== -->
+  @if (tab() === 'doi-pccc') {
+    @if (!editingDoi()) {
+      <div class="card">
+        <div class="card-header">
+          <h2>Đội / Văn bản phân công PCCC</h2>
+          <button class="btn-primary" (click)="newDoi()">+ Thêm mới</button>
+        </div>
+        @if (doiList().length === 0) {
+          <div class="card-body"><div class="empty">Chưa có. Thêm quyết định thành lập đội hoặc văn bản phân công cá nhân.</div></div>
+        } @else {
+          <table class="table">
+            <thead>
+              <tr><th>Loại</th><th>Tên</th><th>Số QĐ</th><th>Ngày</th><th>Thành viên</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (d of doiList(); track d.id) {
+                <tr>
+                  <td><span class="badge badge-info">{{ LoaiDoiPCCCLabel[d.loaiDoi] }}</span></td>
+                  <td><strong>{{ d.tenDoi }}</strong></td>
+                  <td>{{ d.soQuyetDinh || '-' }}</td>
+                  <td>{{ d.ngayQuyetDinh || '-' }}</td>
+                  <td>{{ d.thanhVien.length }}</td>
+                  <td>
+                    <div class="row">
+                      <button class="btn-sm" (click)="genDoiDocx(d)">Xuất .docx</button>
+                      <button class="btn-sm" (click)="editDoi(d)">Sửa</button>
+                      <button class="btn-sm btn-danger" (click)="removeDoi(d)">Xóa</button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    } @else {
+      <div class="card">
+        <div class="card-header"><h2>{{ editingDoi()!.tenDoi || 'Đội / văn bản phân công' }}</h2></div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div>
+              <label>Loại</label>
+              <select [ngModel]="editingDoi()!.loaiDoi" (ngModelChange)="updateDoi('loaiDoi', $event)">
+                @for (l of loaiDoiList; track l) {
+                  <option [value]="l">{{ LoaiDoiPCCCLabel[l] }}</option>
+                }
+              </select>
+            </div>
+            <div>
+              <label>Tên đội / tiêu đề văn bản</label>
+              <input [ngModel]="editingDoi()!.tenDoi" (ngModelChange)="updateDoi('tenDoi', $event)" />
+            </div>
+            <div>
+              <label>Số quyết định</label>
+              <input [ngModel]="editingDoi()!.soQuyetDinh" (ngModelChange)="updateDoi('soQuyetDinh', $event)" placeholder="VD: 01/QĐ-CT" />
+            </div>
+            <div>
+              <label>Ngày ký</label>
+              <input type="date" [ngModel]="editingDoi()!.ngayQuyetDinh" (ngModelChange)="updateDoi('ngayQuyetDinh', $event)" />
+            </div>
+            <div>
+              <label>Người ký</label>
+              <input [ngModel]="editingDoi()!.nguoiKyQD" (ngModelChange)="updateDoi('nguoiKyQD', $event)" />
+            </div>
+            <div>
+              <label>Chức vụ người ký</label>
+              <input [ngModel]="editingDoi()!.chucVuNguoiKy" (ngModelChange)="updateDoi('chucVuNguoiKy', $event)" />
+            </div>
+          </div>
+
+          <div class="section-title" style="margin-top: 20px">Danh sách thành viên</div>
+          @if (editingDoi()!.thanhVien.length === 0) {
+            <div class="empty">Chưa có thành viên.</div>
+          } @else {
+            <table class="table">
+              <thead>
+                <tr><th>#</th><th>Họ tên</th><th>Năm sinh</th><th>Chức vụ</th><th>Vị trí</th><th>SĐT</th><th></th></tr>
+              </thead>
+              <tbody>
+                @for (tv of editingDoi()!.thanhVien; track $index) {
+                  <tr>
+                    <td>{{ $index + 1 }}</td>
+                    <td><input [ngModel]="tv.hoTen" (ngModelChange)="updateThanhVien($index, 'hoTen', $event)" /></td>
+                    <td><input type="number" [ngModel]="tv.namSinh" (ngModelChange)="updateThanhVien($index, 'namSinh', +$event || undefined)" /></td>
+                    <td><input [ngModel]="tv.chucVuTrongCoSo" (ngModelChange)="updateThanhVien($index, 'chucVuTrongCoSo', $event)" /></td>
+                    <td>
+                      <select [ngModel]="tv.viTri" (ngModelChange)="updateThanhVien($index, 'viTri', $event)">
+                        @for (v of viTriList; track v) {
+                          <option [value]="v">{{ ViTriThanhVienLabel[v] }}</option>
+                        }
+                      </select>
+                    </td>
+                    <td><input [ngModel]="tv.sdt" (ngModelChange)="updateThanhVien($index, 'sdt', $event)" /></td>
+                    <td><button class="btn-sm btn-danger" (click)="removeThanhVien($index)">Xóa</button></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+          <div class="row" style="margin-top: 10px"><button (click)="addThanhVien()">+ Thêm thành viên</button></div>
+
+          <div class="row-right" style="margin-top: 20px">
+            <button (click)="cancelDoi()">Hủy</button>
+            <button class="btn-primary" (click)="saveDoi()">Lưu</button>
+          </div>
+        </div>
+      </div>
+    }
+  }
+
+  <!-- ===== Nội quy ===== -->
+  @if (tab() === 'noi-quy') {
+    @if (!noiQuy()) {
+      <div class="card">
+        <div class="card-body">
+          <div class="empty">
+            <p>Chưa có nội quy. Tool sẽ tạo nội quy mẫu 7 điều theo khuyến nghị của NĐ 105/2025.</p>
+            <button class="btn-primary" (click)="ensureNoiQuy()">+ Tạo nội quy mẫu</button>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <div class="card">
+        <div class="card-header">
+          <h2>Nội quy PCCC</h2>
+          <div class="row">
+            <button (click)="resetNoiQuyMauMacDinh()">Nội quy mẫu</button>
+            <button (click)="genNoiQuyDocx()">Xuất .docx</button>
+            <button class="btn-primary" (click)="saveNoiQuy()">Lưu</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div class="full">
+              <label>Tiêu đề</label>
+              <input [ngModel]="noiQuy()!.tieuDe" (ngModelChange)="updateNoiQuy('tieuDe', $event)" />
+            </div>
+            <div>
+              <label>Ngày ban hành</label>
+              <input type="date" [ngModel]="noiQuy()!.ngayBanHanh" (ngModelChange)="updateNoiQuy('ngayBanHanh', $event)" />
+            </div>
+            <div>
+              <label>Người ký</label>
+              <input [ngModel]="noiQuy()!.nguoiBanHanh" (ngModelChange)="updateNoiQuy('nguoiBanHanh', $event)" [placeholder]="coSo().nguoiDaiDien" />
+            </div>
+            <div>
+              <label>Chức vụ người ký</label>
+              <input [ngModel]="noiQuy()!.chucVuNguoiBanHanh" (ngModelChange)="updateNoiQuy('chucVuNguoiBanHanh', $event)" [placeholder]="coSo().chucVuNguoiDaiDien || 'Giám đốc'" />
+            </div>
+          </div>
+
+          <div class="section-title" style="margin-top: 20px">Các điều khoản ({{ noiQuy()!.dieuKhoan.length }})</div>
+          <div class="stack">
+            @for (d of noiQuy()!.dieuKhoan; track $index) {
+              <div class="dieu-row">
+                <div class="dieu-label">Điều {{ $index + 1 }}</div>
+                <textarea rows="2" [ngModel]="d" (ngModelChange)="updateDieu($index, $event)"></textarea>
+                <button class="btn-sm btn-danger" (click)="removeDieu($index)">Xóa</button>
+              </div>
+            }
+          </div>
+          <div class="row" style="margin-top: 10px"><button (click)="addDieu()">+ Thêm điều khoản</button></div>
+        </div>
+      </div>
+    }
+  }
+
+  <!-- ===== PC04 ===== -->
+  @if (tab() === 'pc04') {
+    @if (!editingPC04()) {
+      <div class="card">
+        <div class="card-header">
+          <h2>Báo cáo PC04 (báo cáo định kỳ)</h2>
+          <button class="btn-primary" (click)="newPC04()">+ Thêm báo cáo</button>
+        </div>
+        @if (pc04List().length === 0) {
+          <div class="card-body"><div class="empty">Chưa có báo cáo. Tạo báo cáo 6 tháng / cả năm theo Mẫu PC04.</div></div>
+        } @else {
+          <table class="table">
+            <thead>
+              <tr><th>Kỳ</th><th>Năm</th><th>Thời gian</th><th>Người lập</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (bc of pc04List(); track bc.id) {
+                <tr>
+                  <td>{{ bc.kyBaoCao === 'NAM' ? 'Cả năm' : (bc.kyBaoCao === 'SAU_THANG_DAU' ? '6 tháng đầu' : '6 tháng cuối') }}</td>
+                  <td>{{ bc.nam }}</td>
+                  <td class="muted">{{ bc.tuNgay }} → {{ bc.denNgay }}</td>
+                  <td>{{ bc.nguoiLapBaoCao || '-' }}</td>
+                  <td>
+                    <div class="row">
+                      <button class="btn-sm" (click)="genPC04Docx(bc)">Xuất .docx</button>
+                      <button class="btn-sm" (click)="editPC04(bc)">Sửa</button>
+                      <button class="btn-sm btn-danger" (click)="removePC04(bc)">Xóa</button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    } @else {
+      <div class="card">
+        <div class="card-header"><h2>Báo cáo PC04</h2></div>
+        <div class="card-body">
+          <div class="form-grid">
+            <div>
+              <label>Kỳ báo cáo</label>
+              <select [ngModel]="editingPC04()!.kyBaoCao" (ngModelChange)="updatePC04('kyBaoCao', $event)">
+                <option value="SAU_THANG_DAU">6 tháng đầu năm</option>
+                <option value="SAU_THANG_CUOI">6 tháng cuối năm</option>
+                <option value="NAM">Cả năm</option>
+              </select>
+            </div>
+            <div>
+              <label>Năm</label>
+              <input type="number" [ngModel]="editingPC04()!.nam" (ngModelChange)="updatePC04('nam', +$event)" />
+            </div>
+            <div>
+              <label>Từ ngày</label>
+              <input type="date" [ngModel]="editingPC04()!.tuNgay" (ngModelChange)="updatePC04('tuNgay', $event)" />
+            </div>
+            <div>
+              <label>Đến ngày</label>
+              <input type="date" [ngModel]="editingPC04()!.denNgay" (ngModelChange)="updatePC04('denNgay', $event)" />
+            </div>
+            <div>
+              <label>Lượt kiểm tra nội bộ</label>
+              <input type="number" [ngModel]="editingPC04()!.soLuotKiemTraNoiBo" (ngModelChange)="updatePC04('soLuotKiemTraNoiBo', +$event || undefined)" />
+            </div>
+            <div>
+              <label>Lượt huấn luyện</label>
+              <input type="number" [ngModel]="editingPC04()!.soLuotHuanLuyen" (ngModelChange)="updatePC04('soLuotHuanLuyen', +$event || undefined)" />
+            </div>
+            <div>
+              <label>Số người được huấn luyện</label>
+              <input type="number" [ngModel]="editingPC04()!.soNguoiDuocHuanLuyen" (ngModelChange)="updatePC04('soNguoiDuocHuanLuyen', +$event || undefined)" />
+            </div>
+            <div>
+              <label>Lượt diễn tập</label>
+              <input type="number" [ngModel]="editingPC04()!.soLuotDienTap" (ngModelChange)="updatePC04('soLuotDienTap', +$event || undefined)" />
+            </div>
+            <div>
+              <label>Số vụ cháy / sự cố</label>
+              <input type="number" [ngModel]="editingPC04()!.soVuChay" (ngModelChange)="updatePC04('soVuChay', +$event || undefined)" />
+            </div>
+            <div>
+              <label>Thiệt hại người</label>
+              <input [ngModel]="editingPC04()!.thietHaiNguoi" (ngModelChange)="updatePC04('thietHaiNguoi', $event)" />
+            </div>
+            <div>
+              <label>Thiệt hại tài sản</label>
+              <input [ngModel]="editingPC04()!.thietHaiTaiSan" (ngModelChange)="updatePC04('thietHaiTaiSan', $event)" />
+            </div>
+            <div>
+              <label>Số bình / phương tiện chữa cháy</label>
+              <input type="number" [ngModel]="editingPC04()!.soBinhChuaChay" (ngModelChange)="updatePC04('soBinhChuaChay', +$event || undefined)" />
+            </div>
+            <div>
+              <label>Số PT hỏng</label>
+              <input type="number" [ngModel]="editingPC04()!.soHongHoc" (ngModelChange)="updatePC04('soHongHoc', +$event || undefined)" />
+            </div>
+            <div>
+              <label>Số PT đã bảo dưỡng</label>
+              <input type="number" [ngModel]="editingPC04()!.soDaBaoDuong" (ngModelChange)="updatePC04('soDaBaoDuong', +$event || undefined)" />
+            </div>
+            <div class="full">
+              <label>Đánh giá chung</label>
+              <textarea rows="3" [ngModel]="editingPC04()!.danhGiaChung" (ngModelChange)="updatePC04('danhGiaChung', $event)"></textarea>
+            </div>
+            <div class="full">
+              <label>Khó khăn, vướng mắc</label>
+              <textarea rows="2" [ngModel]="editingPC04()!.khoKhan" (ngModelChange)="updatePC04('khoKhan', $event)"></textarea>
+            </div>
+            <div class="full">
+              <label>Kiến nghị, đề xuất</label>
+              <textarea rows="2" [ngModel]="editingPC04()!.kienNghi" (ngModelChange)="updatePC04('kienNghi', $event)"></textarea>
+            </div>
+            <div>
+              <label>Ngày lập</label>
+              <input type="date" [ngModel]="editingPC04()!.ngayLapBaoCao" (ngModelChange)="updatePC04('ngayLapBaoCao', $event)" />
+            </div>
+            <div>
+              <label>Người lập</label>
+              <input [ngModel]="editingPC04()!.nguoiLapBaoCao" (ngModelChange)="updatePC04('nguoiLapBaoCao', $event)" />
+            </div>
+          </div>
+          <div class="row-right" style="margin-top: 16px">
+            <button (click)="cancelPC04()">Hủy</button>
+            <button class="btn-primary" (click)="savePC04()">Lưu</button>
+          </div>
+        </div>
+      </div>
+    }
+  }
+
+  <!-- ===== Xuất hồ sơ ===== -->
+  @if (tab() === 'xuat') {
+    <div class="card">
+      <div class="card-header"><h2>Kiểm tra hồ sơ theo NĐ 105/2025/NĐ-CP</h2></div>
+      <div class="card-body" style="padding: 0">
+        <table class="table">
+          <thead>
+            <tr><th style="width:50px">#</th><th>Mục</th><th>Bắt buộc</th><th>Trạng thái</th></tr>
+          </thead>
+          <tbody>
+            @for (it of checklist(); track $index) {
+              <tr>
+                <td>{{ $index + 1 }}</td>
+                <td>{{ it.title }}</td>
+                <td>@if (it.required) { <span class="badge badge-warning">Bắt buộc</span> } @else { <span class="badge">Tùy</span> }</td>
+                <td>
+                  @if (it.ok) {
+                    <span class="badge badge-success">✓ Đạt</span>
+                  } @else {
+                    <span class="badge badge-danger">✗ Thiếu</span>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top: 16px">
+      <div class="card-header"><h2>Xuất hồ sơ</h2></div>
+      <div class="card-body">
+        <p class="muted">
+          Tool sẽ đóng gói tất cả (.docx tự sinh + file scan đã upload) thành 1 file <code>.zip</code>
+          có cấu trúc thư mục đánh số theo 10 mục trong Khoản 1 Điều 4.
+        </p>
+        <div class="row" style="gap: 12px; flex-wrap: wrap">
+          <button class="btn-primary" (click)="exportFull()" [disabled]="exporting()">
+            {{ exporting() ? 'Đang đóng gói...' : '📦 Xuất toàn bộ hồ sơ (.zip)' }}
+          </button>
+          <button (click)="genPC01Only()">Chỉ xuất PC01</button>
+          <button (click)="genChecklist()">Xuất checklist</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

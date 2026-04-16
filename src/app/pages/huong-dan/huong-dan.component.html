@@ -1,0 +1,78 @@
+<div class="page">
+  <div class="page-header">
+    <h1>Hướng dẫn</h1>
+    <p class="muted">Hồ sơ PCCC theo Khoản 1 Điều 4 Nghị định 105/2025/NĐ-CP (hiệu lực 01/7/2025)</p>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><h2>10 nhóm tài liệu trong hồ sơ PCCC</h2></div>
+    <div class="card-body">
+      <table class="table">
+        <thead>
+          <tr><th style="width:40px">#</th><th>Tài liệu</th><th>Ghi chú</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td>Phiếu thông tin cơ sở (Mẫu PC01)</td><td>Tool tự sinh</td></tr>
+          <tr><td>2</td><td>Nội quy PCCC, CNCH</td><td>Tool có mẫu 7 điều</td></tr>
+          <tr><td>3</td><td>GCN thẩm duyệt thiết kế / văn bản chấp thuận nghiệm thu PCCC</td><td>Chỉ khi thuộc diện thẩm duyệt</td></tr>
+          <tr><td>4</td><td>QĐ thành lập Đội PCCC cơ sở / chuyên ngành hoặc văn bản phân công cá nhân</td><td><span class="badge badge-warning">Điểm mới NĐ 105</span></td></tr>
+          <tr><td>5</td><td>Báo cáo kết quả công tác PCCC (Mẫu PC04)</td><td>Định kỳ 6 tháng / năm</td></tr>
+          <tr><td>6</td><td>GCN bảo hiểm cháy nổ bắt buộc</td><td>Chỉ khi thuộc diện</td></tr>
+          <tr><td>7</td><td>Bản vẽ hoàn công hệ thống PCCC</td><td><span class="badge badge-warning">Điểm mới NĐ 105</span></td></tr>
+          <tr><td>8</td><td>Thông báo xác minh vụ cháy (Công an)</td><td>Nếu có phát sinh</td></tr>
+          <tr><td>9</td><td>Biên bản kiểm tra PCCC của UBND xã / Công an / cơ quan XD</td><td><span class="badge badge-warning">Điểm mới NĐ 105</span></td></tr>
+          <tr><td>10</td><td>Biên bản vi phạm HC / QĐ xử phạt / tạm đình chỉ / phục hồi hoạt động</td><td><span class="badge badge-warning">Điểm mới NĐ 105</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top: 16px">
+    <div class="card-header"><h2>Quy trình sử dụng tool</h2></div>
+    <div class="card-body">
+      <ol class="steps">
+        <li><a routerLink="/co-so/moi">Thêm cơ sở</a> và điền Phiếu thông tin cơ sở (PC01).</li>
+        <li>Mở cơ sở, upload tài liệu scan vào tab <strong>Tài liệu đính kèm</strong> (mục 3, 6, 7, 8, 9, 10).</li>
+        <li>Tạo <strong>Quyết định thành lập Đội PCCC</strong> hoặc văn bản phân công cá nhân (mục 4).</li>
+        <li>Tạo <strong>Nội quy PCCC</strong> (tool có mẫu 7 điều theo chuẩn khuyến nghị).</li>
+        <li>Tạo <strong>Báo cáo PC04</strong> định kỳ 6 tháng / cả năm.</li>
+        <li>Vào tab <strong>Xuất hồ sơ</strong> → kiểm tra checklist → bấm <em>Xuất toàn bộ hồ sơ .zip</em>.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top: 16px">
+    <div class="card-header"><h2>Điểm mới của NĐ 105/2025/NĐ-CP</h2></div>
+    <div class="card-body">
+      <h3>Tài liệu bổ sung</h3>
+      <ul>
+        <li>Quyết định thành lập đội / văn bản phân công cá nhân PCCC.</li>
+        <li>Bản vẽ hoàn công hệ thống, hạng mục liên quan PCCC.</li>
+        <li>Biên bản kiểm tra PCCC của UBND cấp xã / cơ quan Công an / cơ quan chuyên môn XD.</li>
+        <li>Biên bản vi phạm hành chính, quyết định xử phạt / tạm đình chỉ / phục hồi hoạt động.</li>
+      </ul>
+      <h3>Tài liệu đã bỏ</h3>
+      <ul>
+        <li>Quyết định ban hành nội quy (chỉ cần nội quy).</li>
+        <li>Bản vẽ tổng mặt bằng.</li>
+        <li>Báo cáo vụ cháy, nổ, sự cố (chuyển sang mục 8 - thông báo xác minh của Công an).</li>
+        <li>GCN đủ điều kiện kinh doanh dịch vụ PCCC.</li>
+        <li>Kiểm định điện trở nối đất / hệ thống chịu áp lực.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top: 16px">
+    <div class="card-header"><h2>Lưu ý</h2></div>
+    <div class="card-body">
+      <div class="alert alert-info">
+        Dữ liệu được lưu trong <strong>trình duyệt</strong> (IndexedDB). Để chuyển sang máy khác:
+        vào <a routerLink="/backup">Sao lưu / Khôi phục</a> → xuất file <code>.zip</code> backup →
+        mang sang máy khác → nhập lại.
+      </div>
+      <div class="alert alert-warning">
+        Xóa lịch sử / cache trình duyệt có thể <strong>xóa toàn bộ dữ liệu</strong>. Hãy xuất backup định kỳ.
+      </div>
+    </div>
+  </div>
+</div>

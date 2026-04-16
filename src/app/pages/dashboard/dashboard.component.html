@@ -1,0 +1,92 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>Tổng quan</h1>
+      <p class="muted">Công cụ tạo hồ sơ PCCC theo Khoản 1 Điều 4 Nghị định 105/2025/NĐ-CP</p>
+    </div>
+    <a routerLink="/co-so/moi" class="btn-as-link">
+      <button class="btn-primary">+ Thêm cơ sở mới</button>
+    </a>
+  </div>
+
+  @if (!loaded()) {
+    <div class="empty">Đang tải...</div>
+  } @else {
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-label">Cơ sở đã khai báo</div>
+        <div class="stat-value">{{ coSoList().length }}</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label">Tài liệu đính kèm</div>
+        <div class="stat-value">{{ taiLieuCount() }}</div>
+      </div>
+      <div class="stat" [class.danger]="canhBao().length > 0">
+        <div class="stat-label">Cảnh báo</div>
+        <div class="stat-value">{{ canhBao().length }}</div>
+      </div>
+    </div>
+
+    @if (canhBao().length > 0) {
+      <div class="card" style="margin-top: 20px">
+        <div class="card-header"><h2>Cảnh báo cần xử lý</h2></div>
+        <div class="card-body" style="padding: 0">
+          <table class="table">
+            <thead>
+              <tr><th style="width:80px">Mức</th><th>Cơ sở</th><th>Nội dung</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (cb of canhBao(); track $index) {
+                <tr>
+                  <td>
+                    <span class="badge" [class.badge-danger]="cb.muc==='danger'" [class.badge-warning]="cb.muc==='warning'">
+                      {{ cb.muc === 'danger' ? 'Nghiêm trọng' : 'Cảnh báo' }}
+                    </span>
+                  </td>
+                  <td>{{ cb.tenCoSo }}</td>
+                  <td>{{ cb.noiDung }}</td>
+                  <td><a [routerLink]="['/co-so', cb.coSoId]">Xử lý →</a></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    <div class="card" style="margin-top: 20px">
+      <div class="card-header">
+        <h2>Danh sách cơ sở</h2>
+        <a routerLink="/co-so">Xem tất cả →</a>
+      </div>
+      <div class="card-body" style="padding: 0">
+        @if (coSoList().length === 0) {
+          <div class="empty" style="margin: 18px">
+            Chưa có cơ sở nào. <a routerLink="/co-so/moi">Tạo cơ sở đầu tiên</a>.
+          </div>
+        } @else {
+          <table class="table">
+            <thead>
+              <tr><th>Tên cơ sở</th><th>Địa chỉ</th><th>Người ĐD</th><th>Diện TD</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (cs of coSoList(); track cs.id) {
+                <tr>
+                  <td><strong>{{ cs.tenCoSo }}</strong></td>
+                  <td class="muted">{{ cs.diaChi }}</td>
+                  <td>{{ cs.nguoiDaiDien }}</td>
+                  <td>
+                    @if (cs.thuocDienThamDuyet) { <span class="badge badge-info" title="Thẩm duyệt PCCC">TD</span> }
+                    @if (cs.thuocDienBaoHiemChayNo) { <span class="badge badge-info" title="Bảo hiểm CN">BH</span> }
+                    @if (cs.thuocDienThanhLapDoi) { <span class="badge badge-info" title="Đội PCCC">Đội</span> }
+                  </td>
+                  <td><a [routerLink]="['/co-so', cs.id]">Mở →</a></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </div>
+  }
+</div>

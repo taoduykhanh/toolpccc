@@ -1,0 +1,69 @@
+<div class="page">
+  <div class="page-header">
+    <h1>Sao lưu / Khôi phục</h1>
+    <p class="muted">Đóng gói toàn bộ dữ liệu trong trình duyệt thành 1 file <code>.zip</code> để chuyển sang máy khác</p>
+  </div>
+
+  @if (message(); as m) {
+    <div class="alert" [class.alert-success]="m.type==='success'" [class.alert-danger]="m.type==='danger'">{{ m.text }}</div>
+  }
+
+  <div class="card">
+    <div class="card-header"><h2>Dữ liệu hiện có trong trình duyệt này</h2></div>
+    <div class="card-body">
+      <div class="counts">
+        <div><span>{{ counts().coso }}</span><label>Cơ sở</label></div>
+        <div><span>{{ counts().tailieu }}</span><label>Tài liệu</label></div>
+        <div><span>{{ counts().doi }}</span><label>Đội PCCC</label></div>
+        <div><span>{{ counts().noiQuy }}</span><label>Nội quy</label></div>
+        <div><span>{{ counts().pc04 }}</span><label>Báo cáo PC04</label></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top: 16px">
+    <div class="card-header"><h2>💾 Xuất backup</h2></div>
+    <div class="card-body">
+      <p class="muted">Tạo file <code>toolpccc-backup-YYYY-MM-DD.zip</code> chứa toàn bộ dữ liệu + file đính kèm. Có thể lưu cloud / USB / email cho mình.</p>
+      <button class="btn-primary" (click)="exportBackup()" [disabled]="busy()">
+        {{ busy() ? 'Đang xuất...' : '📦 Xuất backup (.zip)' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top: 16px">
+    <div class="card-header"><h2>📥 Nhập backup</h2></div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="full">
+          <label>Chọn file backup (.zip)</label>
+          <input id="backup-file" type="file" accept=".zip" (change)="onFile($event)" />
+        </div>
+        <div class="full">
+          <label>Chế độ nhập</label>
+          <label class="chk-opt">
+            <input type="radio" name="mode" value="merge" [checked]="mode()==='merge'" (change)="mode.set('merge')" />
+            <span><strong>Gộp (merge)</strong> — giữ dữ liệu hiện có, trùng ID thì ghi đè</span>
+          </label>
+          <label class="chk-opt">
+            <input type="radio" name="mode" value="replace" [checked]="mode()==='replace'" (change)="mode.set('replace')" />
+            <span><strong>Ghi đè (replace)</strong> — xóa toàn bộ dữ liệu hiện có, thay bằng backup</span>
+          </label>
+        </div>
+      </div>
+      <div class="row" style="margin-top: 14px">
+        <button class="btn-primary" (click)="importBackup()" [disabled]="busy() || !file()">
+          {{ busy() ? 'Đang nhập...' : 'Nhập dữ liệu' }}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top: 16px; border-left: 4px solid var(--danger)">
+    <div class="card-header"><h2>Khu vực nguy hiểm</h2></div>
+    <div class="card-body">
+      <div class="alert alert-danger">Xóa toàn bộ dữ liệu sẽ không khôi phục được trừ khi bạn có file backup.</div>
+      <button class="btn-danger" (click)="clearAll()">🗑 Xóa toàn bộ dữ liệu</button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,10 @@
+.page { max-width: 1200px; }
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 20px;
+  h1 { margin: 0; font-size: 24px; color: var(--gray-900); }
+  p { margin: 4px 0 0; }
+}
+.badge + .badge { margin-left: 4px; }
