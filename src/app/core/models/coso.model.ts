@@ -26,6 +26,7 @@ export interface CoSo {
 
   hangNguyHiem?: HangNguyHiem;
   nhomCoSo?: string;
+  loaiCoSoId?: string;
   thuocDienThamDuyet: boolean;
   thuocDienBaoHiemChayNo: boolean;
   thuocDienThanhLapDoi: boolean;

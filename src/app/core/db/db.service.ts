@@ -5,6 +5,7 @@ import { TaiLieu } from '../models/tailieu.model';
 import { DoiPCCC } from '../models/doi-pccc.model';
 import { NoiQuyPCCC } from '../models/noi-quy.model';
 import { BaoCaoPC04 } from '../models/pc04.model';
+import { PhuongAnChuaChay } from '../models/phuong-an.model';
 
 interface PcccDB extends DBSchema {
   coso: {
@@ -36,6 +37,11 @@ interface PcccDB extends DBSchema {
     value: BaoCaoPC04;
     indexes: { 'by-coso': string };
   };
+  phuong_an: {
+    key: string;
+    value: PhuongAnChuaChay;
+    indexes: { 'by-coso': string };
+  };
   meta: {
     key: string;
     value: unknown;
@@ -43,7 +49,7 @@ interface PcccDB extends DBSchema {
 }
 
 const DB_NAME = 'toolpccc-db';
-const DB_VERSION = 1;
+const DB_VERSION = 3;
 
 @Injectable({ providedIn: 'root' })
 export class DbService {
@@ -76,6 +82,10 @@ export class DbService {
           const s = db.createObjectStore('pc04', { keyPath: 'id' });
           s.createIndex('by-coso', 'coSoId');
         }
+        if (!db.objectStoreNames.contains('phuong_an')) {
+          const s = db.createObjectStore('phuong_an', { keyPath: 'id' });
+          s.createIndex('by-coso', 'coSoId');
+        }
         if (!db.objectStoreNames.contains('meta')) {
           db.createObjectStore('meta');
         }
@@ -101,11 +111,11 @@ export class DbService {
   async deleteCoSo(id: string): Promise<void> {
     const db = await this.db();
     const tx = db.transaction(
-      ['coso', 'tailieu', 'tailieu_files', 'doi_pccc', 'noi_quy', 'pc04'],
+      ['coso', 'tailieu', 'tailieu_files', 'doi_pccc', 'noi_quy', 'pc04', 'phuong_an'],
       'readwrite',
     );
     await tx.objectStore('coso').delete(id);
-    for (const s of ['tailieu', 'doi_pccc', 'noi_quy', 'pc04'] as const) {
+    for (const s of ['tailieu', 'doi_pccc', 'noi_quy', 'pc04', 'phuong_an'] as const) {
       const store = tx.objectStore(s);
       const idx = store.index('by-coso');
       let cursor = await idx.openCursor(IDBKeyRange.only(id));
@@ -202,25 +212,43 @@ export class DbService {
     await (await this.db()).delete('pc04', id);
   }
 
+  // ----- Phuong An -----
+  async listPhuongAn(coSoId?: string): Promise<PhuongAnChuaChay[]> {
+    const db = await this.db();
+    if (!coSoId) return db.getAll('phuong_an');
+    return db.getAllFromIndex('phuong_an', 'by-coso', coSoId);
+  }
+  async getPhuongAn(id: string): Promise<PhuongAnChuaChay | undefined> {
+    return (await this.db()).get('phuong_an', id);
+  }
+  async savePhuongAn(x: PhuongAnChuaChay): Promise<void> {
+    x.updatedAt = new Date().toISOString();
+    await (await this.db()).put('phuong_an', x);
+  }
+  async deletePhuongAn(id: string): Promise<void> {
+    await (await this.db()).delete('phuong_an', id);
+  }
+
   // ----- Full dump / restore -----
   async exportAll() {
     const db = await this.db();
-    const [coso, tailieu, doi_pccc, noi_quy, pc04, fileEntries] =
+    const [coso, tailieu, doi_pccc, noi_quy, pc04, phuong_an, fileEntries] =
       await Promise.all([
         db.getAll('coso'),
         db.getAll('tailieu'),
         db.getAll('doi_pccc'),
         db.getAll('noi_quy'),
         db.getAll('pc04'),
+        db.getAll('phuong_an'),
         db.getAll('tailieu_files'),
       ]);
-    return { coso, tailieu, doi_pccc, noi_quy, pc04, files: fileEntries };
+    return { coso, tailieu, doi_pccc, noi_quy, pc04, phuong_an, files: fileEntries };
   }
 
   async clearAll() {
     const db = await this.db();
     const tx = db.transaction(
-      ['coso', 'tailieu', 'tailieu_files', 'doi_pccc', 'noi_quy', 'pc04'],
+      ['coso', 'tailieu', 'tailieu_files', 'doi_pccc', 'noi_quy', 'pc04', 'phuong_an'],
       'readwrite',
     );
     await Promise.all([
@@ -230,6 +258,7 @@ export class DbService {
       tx.objectStore('doi_pccc').clear(),
       tx.objectStore('noi_quy').clear(),
       tx.objectStore('pc04').clear(),
+      tx.objectStore('phuong_an').clear(),
     ]);
     await tx.done;
   }
@@ -240,11 +269,12 @@ export class DbService {
     doi_pccc: DoiPCCC[];
     noi_quy: NoiQuyPCCC[];
     pc04: BaoCaoPC04[];
+    phuong_an?: PhuongAnChuaChay[];
     files: { id: string; blob: Blob }[];
   }) {
     const db = await this.db();
     const tx = db.transaction(
-      ['coso', 'tailieu', 'tailieu_files', 'doi_pccc', 'noi_quy', 'pc04'],
+      ['coso', 'tailieu', 'tailieu_files', 'doi_pccc', 'noi_quy', 'pc04', 'phuong_an'],
       'readwrite',
     );
     for (const x of data.coso) await tx.objectStore('coso').put(x);
@@ -253,6 +283,7 @@ export class DbService {
     for (const x of data.doi_pccc) await tx.objectStore('doi_pccc').put(x);
     for (const x of data.noi_quy) await tx.objectStore('noi_quy').put(x);
     for (const x of data.pc04) await tx.objectStore('pc04').put(x);
+    for (const x of data.phuong_an ?? []) await tx.objectStore('phuong_an').put(x);
     await tx.done;
   }
 }

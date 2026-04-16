@@ -78,3 +78,12 @@ code {
 }
 
 textarea { resize: vertical; min-height: 60px; }
+
+.loai-info {
+  padding: 10px 14px;
+  background: #fef9e7;
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  font-size: 13px;
+  .muted { margin-top: 3px; }
+}

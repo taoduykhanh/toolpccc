@@ -19,6 +19,7 @@
     <button [class.active]="tab()==='doi-pccc'" (click)="setTab('doi-pccc')" [disabled]="isNew()">Đội PCCC</button>
     <button [class.active]="tab()==='noi-quy'" (click)="setTab('noi-quy')" [disabled]="isNew()">Nội quy</button>
     <button [class.active]="tab()==='pc04'" (click)="setTab('pc04')" [disabled]="isNew()">Báo cáo PC04</button>
+    <button [class.active]="tab()==='phuong-an'" (click)="setTab('phuong-an')" [disabled]="isNew()">Phương án chữa cháy</button>
     <button [class.active]="tab()==='xuat'" (click)="setTab('xuat')" [disabled]="isNew()">Xuất hồ sơ</button>
   </div>
 
@@ -139,7 +140,34 @@
           </div>
         </div>
 
-        <div class="section-title">5. Đặc điểm nguy hiểm cháy nổ</div>
+        <div class="section-title">5. Loại cơ sở (Phụ lục I NĐ 105/2025)</div>
+        <div class="alert alert-info" style="margin-bottom: 14px">
+          Chọn loại cơ sở để tool <strong>tự tick các diện quản lý</strong> bên dưới theo Phụ lục I NĐ 105. Bạn vẫn có thể chỉnh lại thủ công nếu cần.
+        </div>
+        <div class="form-grid">
+          <div class="full">
+            <label>Loại cơ sở</label>
+            <select [ngModel]="coSo().loaiCoSoId" (ngModelChange)="applyLoaiCoSo($event)">
+              <option [ngValue]="undefined">-- Chưa chọn --</option>
+              @for (g of loaiCoSoGrouped; track g.nhom) {
+                <optgroup [label]="g.label">
+                  @for (l of g.items; track l.id) {
+                    <option [value]="l.id">{{ l.ten }}</option>
+                  }
+                </optgroup>
+              }
+            </select>
+          </div>
+          @if (loaiCoSoHienTai(); as loai) {
+            <div class="full loai-info">
+              <div><strong>{{ loai.ten }}</strong> — {{ loai.moTa }}</div>
+              @if (loai.nguongApDung) { <div class="muted">Ngưỡng áp dụng: {{ loai.nguongApDung }}</div> }
+              @if (loai.ghiChu) { <div class="muted" style="font-style: italic">Ghi chú: {{ loai.ghiChu }}</div> }
+            </div>
+          }
+        </div>
+
+        <div class="section-title">6. Đặc điểm nguy hiểm cháy nổ & diện quản lý</div>
         <div class="form-grid">
           <div>
             <label>Hạng nguy hiểm cháy nổ</label>
@@ -555,6 +583,203 @@
           <div class="row-right" style="margin-top: 16px">
             <button (click)="cancelPC04()">Hủy</button>
             <button class="btn-primary" (click)="savePC04()">Lưu</button>
+          </div>
+        </div>
+      </div>
+    }
+  }
+
+  <!-- ===== Phương án chữa cháy (PC06) ===== -->
+  @if (tab() === 'phuong-an') {
+    @if (!editingPhuongAn()) {
+      <div class="card">
+        <div class="card-header">
+          <h2>Phương án chữa cháy cơ sở (Mẫu PC06)</h2>
+          <button class="btn-primary" (click)="newPhuongAn()">+ Tạo phương án mới</button>
+        </div>
+        @if (phuongAnList().length === 0) {
+          <div class="card-body">
+            <div class="empty">
+              Chưa có phương án. Tool cung cấp mẫu phương án với 2 tình huống giả định (trong/ngoài giờ) — chỉ cần chỉnh lại cho phù hợp với đặc điểm cơ sở.
+            </div>
+          </div>
+        } @else {
+          <table class="table">
+            <thead>
+              <tr><th>Số PA</th><th>Ngày ban hành</th><th>Số tình huống</th><th>Số thiết bị</th><th></th></tr>
+            </thead>
+            <tbody>
+              @for (pa of phuongAnList(); track pa.id) {
+                <tr>
+                  <td>{{ pa.soPhuongAn || '-' }}</td>
+                  <td>{{ pa.ngayBanHanh || '-' }}</td>
+                  <td>{{ pa.tinhHuongGiaDinh.length }}</td>
+                  <td>{{ pa.trangThietBi.length }}</td>
+                  <td>
+                    <div class="row">
+                      <button class="btn-sm" (click)="genPhuongAnDocx(pa)">Xuất .docx</button>
+                      <button class="btn-sm" (click)="editPhuongAn(pa)">Sửa</button>
+                      <button class="btn-sm btn-danger" (click)="removePhuongAn(pa)">Xóa</button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    } @else {
+      <div class="card">
+        <div class="card-header"><h2>Phương án chữa cháy</h2></div>
+        <div class="card-body">
+          <div class="section-title">Thông tin chung</div>
+          <div class="form-grid">
+            <div>
+              <label>Số phương án</label>
+              <input [ngModel]="editingPhuongAn()!.soPhuongAn" (ngModelChange)="updatePhuongAn('soPhuongAn', $event)" placeholder="VD: 01/PA-CT" />
+            </div>
+            <div>
+              <label>Ngày ban hành</label>
+              <input type="date" [ngModel]="editingPhuongAn()!.ngayBanHanh" (ngModelChange)="updatePhuongAn('ngayBanHanh', $event)" />
+            </div>
+            <div>
+              <label>Người ký</label>
+              <input [ngModel]="editingPhuongAn()!.nguoiBanHanh" (ngModelChange)="updatePhuongAn('nguoiBanHanh', $event)" [placeholder]="coSo().nguoiDaiDien" />
+            </div>
+            <div>
+              <label>Chức vụ người ký</label>
+              <input [ngModel]="editingPhuongAn()!.chucVuNguoiBanHanh" (ngModelChange)="updatePhuongAn('chucVuNguoiBanHanh', $event)" [placeholder]="coSo().chucVuNguoiDaiDien || 'Giám đốc'" />
+            </div>
+          </div>
+
+          <div class="section-title">Phần A. Đặc điểm cơ sở</div>
+          <div class="form-grid">
+            <div class="full">
+              <label>1. Vị trí địa lý và đặc điểm công trình</label>
+              <textarea rows="2" [ngModel]="editingPhuongAn()!.viTriDiaLy" (ngModelChange)="updatePhuongAn('viTriDiaLy', $event)" placeholder="Mô tả vị trí, khu vực, các công trình lân cận..."></textarea>
+            </div>
+            <div class="full">
+              <label>2. Giao thông tiếp cận</label>
+              <textarea rows="2" [ngModel]="editingPhuongAn()!.giaoThongTiepCan" (ngModelChange)="updatePhuongAn('giaoThongTiepCan', $event)" placeholder="Đường vào, khả năng xe chữa cháy tiếp cận..."></textarea>
+            </div>
+            <div class="full">
+              <label>3. Nguồn nước chữa cháy</label>
+              <textarea rows="2" [ngModel]="editingPhuongAn()!.nguonNuocChuaChay" (ngModelChange)="updatePhuongAn('nguonNuocChuaChay', $event)" placeholder="Trụ nước gần nhất, bể ngầm, ao hồ, khoảng cách..."></textarea>
+            </div>
+            <div class="full">
+              <label>4. Đặc điểm kết cấu</label>
+              <textarea rows="2" [ngModel]="editingPhuongAn()!.dacDiemKetCau" (ngModelChange)="updatePhuongAn('dacDiemKetCau', $event)" placeholder="Số tầng, vật liệu, diện tích, khối tích..."></textarea>
+            </div>
+            <div class="full">
+              <label>5. Tính chất, đặc điểm nguy hiểm cháy nổ, độc hại</label>
+              <textarea rows="3" [ngModel]="editingPhuongAn()!.tinhChatNguyHiem" (ngModelChange)="updatePhuongAn('tinhChatNguyHiem', $event)" placeholder="Loại hàng hóa, nhiệt độ tự bốc cháy, khả năng lan truyền, khí độc..."></textarea>
+            </div>
+            <div>
+              <label>Số người ca ngày</label>
+              <input type="number" [ngModel]="editingPhuongAn()!.soNguoiCaNgay" (ngModelChange)="updatePhuongAn('soNguoiCaNgay', +$event || undefined)" />
+            </div>
+            <div>
+              <label>Số người ca đêm</label>
+              <input type="number" [ngModel]="editingPhuongAn()!.soNguoiCaDem" (ngModelChange)="updatePhuongAn('soNguoiCaDem', +$event || undefined)" />
+            </div>
+            <div class="full">
+              <label>Lực lượng PCCC cơ sở hiện có</label>
+              <textarea rows="2" [ngModel]="editingPhuongAn()!.luongPCCCCoSo" (ngModelChange)="updatePhuongAn('luongPCCCCoSo', $event)" placeholder="VD: Đội PCCC cơ sở 8 người, trong đó 6 người đã được huấn luyện..."></textarea>
+            </div>
+          </div>
+
+          <div class="section-title">Thống kê phương tiện PCCC</div>
+          <table class="table">
+            <thead>
+              <tr><th style="width:40px">#</th><th>Tên thiết bị</th><th style="width:120px">Số lượng</th><th>Vị trí</th><th style="width:140px">Tình trạng</th><th style="width:60px"></th></tr>
+            </thead>
+            <tbody>
+              @for (tb of editingPhuongAn()!.trangThietBi; track $index) {
+                <tr>
+                  <td>{{ $index + 1 }}</td>
+                  <td><input [ngModel]="tb.ten" (ngModelChange)="updateThietBi($index, 'ten', $event)" /></td>
+                  <td><input [ngModel]="tb.soLuong" (ngModelChange)="updateThietBi($index, 'soLuong', $event)" /></td>
+                  <td><input [ngModel]="tb.viTri" (ngModelChange)="updateThietBi($index, 'viTri', $event)" /></td>
+                  <td><input [ngModel]="tb.tinhTrang" (ngModelChange)="updateThietBi($index, 'tinhTrang', $event)" placeholder="Hoạt động tốt" /></td>
+                  <td><button class="btn-sm btn-danger" (click)="removeThietBi($index)">×</button></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <div class="row" style="margin-top: 8px"><button (click)="addThietBi()">+ Thêm thiết bị</button></div>
+
+          <div class="section-title">Phần B. Các tình huống giả định</div>
+          @for (th of editingPhuongAn()!.tinhHuongGiaDinh; track $index) {
+            <div class="card" style="margin-bottom: 14px; background: var(--gray-50)">
+              <div class="card-header" style="background: #fff">
+                <h3 style="margin:0; font-size:14px">Tình huống {{ $index + 1 }}</h3>
+                <button class="btn-sm btn-danger" (click)="removeTinhHuong($index)">Xóa tình huống</button>
+              </div>
+              <div class="card-body">
+                <div class="form-grid">
+                  <div class="full">
+                    <label>Tên tình huống</label>
+                    <input [ngModel]="th.tenTinhHuong" (ngModelChange)="updateTinhHuong($index, 'tenTinhHuong', $event)" />
+                  </div>
+                  <div class="full">
+                    <label>Thời điểm (trong/ngoài giờ, ca ngày/đêm)</label>
+                    <input [ngModel]="th.thoiGian" (ngModelChange)="updateTinhHuong($index, 'thoiGian', $event)" />
+                  </div>
+                  <div class="full">
+                    <label>Mô tả tình huống</label>
+                    <textarea rows="2" [ngModel]="th.moTaTinhHuong" (ngModelChange)="updateTinhHuong($index, 'moTaTinhHuong', $event)"></textarea>
+                  </div>
+                  <div class="full">
+                    <label>Phương pháp báo động</label>
+                    <textarea rows="2" [ngModel]="th.phuongPhapBaoDong" (ngModelChange)="updateTinhHuong($index, 'phuongPhapBaoDong', $event)"></textarea>
+                  </div>
+                  <div class="full">
+                    <label>Phương pháp chữa cháy</label>
+                    <textarea rows="2" [ngModel]="th.phuongPhapChuaChay" (ngModelChange)="updateTinhHuong($index, 'phuongPhapChuaChay', $event)"></textarea>
+                  </div>
+                  <div class="full">
+                    <label>Phân công lực lượng</label>
+                    <textarea rows="2" [ngModel]="th.phanCongLucLuong" (ngModelChange)="updateTinhHuong($index, 'phanCongLucLuong', $event)"></textarea>
+                  </div>
+                  <div class="full">
+                    <label>Huy động lực lượng bên ngoài</label>
+                    <textarea rows="2" [ngModel]="th.huyDongBenNgoai" (ngModelChange)="updateTinhHuong($index, 'huyDongBenNgoai', $event)"></textarea>
+                  </div>
+                  <div class="full">
+                    <label>Chú ý an toàn</label>
+                    <textarea rows="2" [ngModel]="th.chuYAnToan" (ngModelChange)="updateTinhHuong($index, 'chuYAnToan', $event)"></textarea>
+                  </div>
+                </div>
+              </div>
+            </div>
+          }
+          <div class="row"><button (click)="addTinhHuong()">+ Thêm tình huống</button></div>
+
+          <div class="section-title">Số điện thoại khẩn cấp</div>
+          <table class="table">
+            <thead><tr><th>Đơn vị</th><th>Số điện thoại</th><th style="width:60px"></th></tr></thead>
+            <tbody>
+              @for (s of editingPhuongAn()!.soDienThoaiKhanCap; track $index) {
+                <tr>
+                  <td><input [ngModel]="s.donVi" (ngModelChange)="updateSDT($index, 'donVi', $event)" /></td>
+                  <td><input [ngModel]="s.sdt" (ngModelChange)="updateSDT($index, 'sdt', $event)" /></td>
+                  <td><button class="btn-sm btn-danger" (click)="removeSDT($index)">×</button></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <div class="row" style="margin-top: 8px"><button (click)="addSDT()">+ Thêm số</button></div>
+
+          <div class="form-grid" style="margin-top: 18px">
+            <div class="full">
+              <label>Lịch thực tập phương án (tối thiểu 1 lần/năm)</label>
+              <textarea rows="2" [ngModel]="editingPhuongAn()!.lichThucTap" (ngModelChange)="updatePhuongAn('lichThucTap', $event)" placeholder="VD: Quý II và Quý IV hàng năm, phối hợp với Công an xã..."></textarea>
+            </div>
+          </div>
+
+          <div class="row-right" style="margin-top: 20px">
+            <button (click)="cancelPhuongAn()">Hủy</button>
+            <button class="btn-primary" (click)="savePhuongAn()">Lưu phương án</button>
           </div>
         </div>
       </div>

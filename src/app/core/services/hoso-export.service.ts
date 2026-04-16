@@ -67,6 +67,18 @@ export class HoSoExportService {
       root.file('05-Bao-cao-PC04.txt', 'Chưa có dữ liệu báo cáo PC04.');
     }
 
+    // Phương án chữa cháy PC06
+    const paList = await this.db.listPhuongAn(cs.id);
+    if (paList.length > 0) {
+      const paFolder = root.folder('11-Phuong-an-chua-chay-PC06')!;
+      for (const [i, pa] of paList.entries()) {
+        const name = `PA-${String(i + 1).padStart(2, '0')}${pa.soPhuongAn ? '-' + slug(pa.soPhuongAn) : ''}.docx`;
+        paFolder.file(name, await this.docx.genPhuongAnChuaChay(cs, pa));
+      }
+    } else {
+      root.file('11-Phuong-an-chua-chay-PC06.txt', 'Chưa có phương án chữa cháy. Tạo tại tab "Phương án chữa cháy" trong tool.');
+    }
+
     // 3, 6, 7, 8, 9, 10: Tài liệu đính kèm
     const tlList = await this.db.listTaiLieu(cs.id);
     for (const tl of tlList) {
@@ -99,18 +111,19 @@ Người đại diện: ${cs.nguoiDaiDien}
 Ngày xuất: ${new Date().toLocaleString('vi-VN')}
 
 Cấu trúc hồ sơ:
-  00-README.txt                     - File này
-  00-Checklist-ho-so-PCCC.docx      - Danh mục kiểm tra
+  00-README.txt                       - File này
+  00-Checklist-ho-so-PCCC.docx        - Danh mục kiểm tra
   01-Phieu-thong-tin-co-so-PC01.docx
   02-Noi-quy-PCCC.docx
-  03-GCN-tham-duyet/                - GCN thẩm duyệt / văn bản nghiệm thu PCCC
-  04-Quyet-dinh-doi-PCCC/           - QĐ thành lập đội / phân công cá nhân
-  05-Bao-cao-PC04/                  - Báo cáo công tác PCCC định kỳ
+  03-GCN-tham-duyet/                  - GCN thẩm duyệt / văn bản nghiệm thu PCCC
+  04-Quyet-dinh-doi-PCCC/             - QĐ thành lập đội / phân công cá nhân
+  05-Bao-cao-PC04/                    - Báo cáo công tác PCCC định kỳ
   06-GCN-bao-hiem-chay-no/
   07-Ban-ve-hoan-cong/
-  08-Thong-bao-xac-minh/            - (nếu có) Thông báo xác minh vụ cháy
-  09-Bien-ban-kiem-tra/             - Biên bản kiểm tra của UBND xã / Công an / XD
-  10-Bien-ban-vi-pham/              - (nếu có) Biên bản / QĐ xử phạt HC
+  08-Thong-bao-xac-minh/              - (nếu có) Thông báo xác minh vụ cháy
+  09-Bien-ban-kiem-tra/               - Biên bản kiểm tra của UBND xã / Công an / XD
+  10-Bien-ban-vi-pham/                - (nếu có) Biên bản / QĐ xử phạt HC
+  11-Phuong-an-chua-chay-PC06/        - Phương án chữa cháy cơ sở (Mẫu PC06)
 
 Các file .docx có thể chỉnh sửa, in, ký và đóng dấu trước khi nộp/trình.
 Các file đính kèm scan lưu theo đúng thư mục tương ứng.

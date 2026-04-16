@@ -8,6 +8,15 @@ import { DoiPCCC, ThanhVienDoi } from '../../core/models/doi-pccc.model';
 import { NoiQuyPCCC, NOI_QUY_MAU_MAC_DINH } from '../../core/models/noi-quy.model';
 import { BaoCaoPC04 } from '../../core/models/pc04.model';
 import {
+  PhuongAnChuaChay,
+  ThietBiPCCC,
+  TinhHuongGiaDinh,
+  SoDienThoaiKhanCap,
+  TINH_HUONG_MAU,
+  SDT_KHAN_CAP_MAU,
+  THIET_BI_MAU,
+} from '../../core/models/phuong-an.model';
+import {
   LoaiTaiLieu,
   LoaiTaiLieuLabel,
   LoaiDoiPCCC,
@@ -19,9 +28,15 @@ import {
 } from '../../core/models/enums';
 import { DocxService } from '../../core/services/docx.service';
 import { HoSoExportService } from '../../core/services/hoso-export.service';
+import {
+  LOAI_CO_SO_CATALOG,
+  NHOM_LABEL,
+  LoaiCoSoMau,
+  findLoaiCoSo,
+} from '../../core/models/loai-co-so.data';
 import { saveAs } from 'file-saver';
 
-type Tab = 'thong-tin' | 'tai-lieu' | 'doi-pccc' | 'noi-quy' | 'pc04' | 'xuat';
+type Tab = 'thong-tin' | 'tai-lieu' | 'doi-pccc' | 'noi-quy' | 'pc04' | 'phuong-an' | 'xuat';
 
 @Component({
   selector: 'app-coso-detail',
@@ -51,6 +66,9 @@ export class CosoDetailComponent implements OnInit {
   // báo cáo pc04
   pc04List = signal<BaoCaoPC04[]>([]);
   editingPC04 = signal<BaoCaoPC04 | null>(null);
+  // phương án chữa cháy
+  phuongAnList = signal<PhuongAnChuaChay[]>([]);
+  editingPhuongAn = signal<PhuongAnChuaChay | null>(null);
 
   // add tài liệu form
   addTl = signal<Partial<TaiLieu> & { file?: File | null }>({
@@ -68,6 +86,32 @@ export class CosoDetailComponent implements OnInit {
   readonly HangNguyHiemLabel = HangNguyHiemLabel;
   readonly viTriList = Object.values(ViTriThanhVien);
   readonly ViTriThanhVienLabel = ViTriThanhVienLabel;
+
+  // Catalog loại cơ sở (Phụ lục I NĐ 105)
+  readonly loaiCoSoCatalog = LOAI_CO_SO_CATALOG;
+  readonly nhomLabel = NHOM_LABEL;
+  readonly loaiCoSoGrouped = (() => {
+    const g: Record<string, LoaiCoSoMau[]> = {};
+    for (const x of LOAI_CO_SO_CATALOG) {
+      (g[x.nhom] ??= []).push(x);
+    }
+    return Object.entries(g).map(([nhom, items]) => ({ nhom, label: NHOM_LABEL[nhom as keyof typeof NHOM_LABEL], items }));
+  })();
+
+  loaiCoSoHienTai = computed<LoaiCoSoMau | undefined>(() => findLoaiCoSo(this.coSo().loaiCoSoId));
+
+  applyLoaiCoSo(id: string) {
+    const loai = findLoaiCoSo(id);
+    if (!loai) return;
+    this.coSo.update(c => ({
+      ...c,
+      loaiCoSoId: id,
+      loaiHinhHoatDong: c.loaiHinhHoatDong || loai.ten,
+      thuocDienThamDuyet: loai.thamDuyet,
+      thuocDienBaoHiemChayNo: loai.baoHiem,
+      thuocDienThanhLapDoi: loai.thanhLapDoi,
+    }));
+  }
 
   async ngOnInit() {
     const id = this.route.snapshot.paramMap.get('id');
@@ -87,16 +131,18 @@ export class CosoDetailComponent implements OnInit {
 
   async reloadChildren() {
     const id = this.coSo().id;
-    const [tl, doi, nq, pc04] = await Promise.all([
+    const [tl, doi, nq, pc04, pa] = await Promise.all([
       this.db.listTaiLieu(id),
       this.db.listDoi(id),
       this.db.listNoiQuy(id),
       this.db.listPC04(id),
+      this.db.listPhuongAn(id),
     ]);
     this.taiLieuList.set(tl);
     this.doiList.set(doi);
     this.noiQuy.set(nq[0] ?? null);
     this.pc04List.set(pc04);
+    this.phuongAnList.set(pa);
   }
 
   setTab(t: Tab) {
@@ -378,6 +424,141 @@ export class CosoDetailComponent implements OnInit {
     saveAs(blob, `PC04-${bc.nam}-${bc.kyBaoCao}.docx`);
   }
 
+  // --- Phương án chữa cháy (PC06) ---
+  newPhuongAn() {
+    const pa: PhuongAnChuaChay = {
+      id: crypto.randomUUID(),
+      coSoId: this.coSo().id,
+      ngayBanHanh: new Date().toISOString().slice(0, 10),
+      soNguoiThuongXuyen: this.coSo().soNguoiThuongXuyen,
+      trangThietBi: structuredClone(THIET_BI_MAU),
+      tinhHuongGiaDinh: structuredClone(TINH_HUONG_MAU),
+      soDienThoaiKhanCap: structuredClone(SDT_KHAN_CAP_MAU),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    this.editingPhuongAn.set(pa);
+  }
+
+  editPhuongAn(pa: PhuongAnChuaChay) {
+    this.editingPhuongAn.set(structuredClone(pa));
+  }
+
+  cancelPhuongAn() {
+    this.editingPhuongAn.set(null);
+  }
+
+  updatePhuongAn<K extends keyof PhuongAnChuaChay>(key: K, val: PhuongAnChuaChay[K]) {
+    const pa = this.editingPhuongAn();
+    if (!pa) return;
+    this.editingPhuongAn.set({ ...pa, [key]: val });
+  }
+
+  // thiết bị
+  addThietBi() {
+    const pa = this.editingPhuongAn();
+    if (!pa) return;
+    this.editingPhuongAn.set({
+      ...pa,
+      trangThietBi: [...pa.trangThietBi, { ten: '', soLuong: '' }],
+    });
+  }
+  updateThietBi<K extends keyof ThietBiPCCC>(i: number, key: K, val: ThietBiPCCC[K]) {
+    const pa = this.editingPhuongAn();
+    if (!pa) return;
+    const arr = [...pa.trangThietBi];
+    arr[i] = { ...arr[i], [key]: val };
+    this.editingPhuongAn.set({ ...pa, trangThietBi: arr });
+  }
+  removeThietBi(i: number) {
+    const pa = this.editingPhuongAn();
+    if (!pa) return;
+    this.editingPhuongAn.set({
+      ...pa,
+      trangThietBi: pa.trangThietBi.filter((_, k) => k !== i),
+    });
+  }
+
+  // tình huống
+  addTinhHuong() {
+    const pa = this.editingPhuongAn();
+    if (!pa) return;
+    this.editingPhuongAn.set({
+      ...pa,
+      tinhHuongGiaDinh: [
+        ...pa.tinhHuongGiaDinh,
+        {
+          tenTinhHuong: '',
+          thoiGian: '',
+          moTaTinhHuong: '',
+          phuongPhapBaoDong: '',
+          phuongPhapChuaChay: '',
+          phanCongLucLuong: '',
+        },
+      ],
+    });
+  }
+  updateTinhHuong<K extends keyof TinhHuongGiaDinh>(i: number, key: K, val: TinhHuongGiaDinh[K]) {
+    const pa = this.editingPhuongAn();
+    if (!pa) return;
+    const arr = [...pa.tinhHuongGiaDinh];
+    arr[i] = { ...arr[i], [key]: val };
+    this.editingPhuongAn.set({ ...pa, tinhHuongGiaDinh: arr });
+  }
+  removeTinhHuong(i: number) {
+    const pa = this.editingPhuongAn();
+    if (!pa) return;
+    this.editingPhuongAn.set({
+      ...pa,
+      tinhHuongGiaDinh: pa.tinhHuongGiaDinh.filter((_, k) => k !== i),
+    });
+  }
+
+  // SĐT khẩn cấp
+  addSDT() {
+    const pa = this.editingPhuongAn();
+    if (!pa) return;
+    this.editingPhuongAn.set({
+      ...pa,
+      soDienThoaiKhanCap: [...pa.soDienThoaiKhanCap, { donVi: '', sdt: '' }],
+    });
+  }
+  updateSDT<K extends keyof SoDienThoaiKhanCap>(i: number, key: K, val: SoDienThoaiKhanCap[K]) {
+    const pa = this.editingPhuongAn();
+    if (!pa) return;
+    const arr = [...pa.soDienThoaiKhanCap];
+    arr[i] = { ...arr[i], [key]: val };
+    this.editingPhuongAn.set({ ...pa, soDienThoaiKhanCap: arr });
+  }
+  removeSDT(i: number) {
+    const pa = this.editingPhuongAn();
+    if (!pa) return;
+    this.editingPhuongAn.set({
+      ...pa,
+      soDienThoaiKhanCap: pa.soDienThoaiKhanCap.filter((_, k) => k !== i),
+    });
+  }
+
+  async savePhuongAn() {
+    const pa = this.editingPhuongAn();
+    if (!pa) return;
+    await this.db.savePhuongAn(pa);
+    this.editingPhuongAn.set(null);
+    await this.reloadChildren();
+    this.toast('Đã lưu phương án');
+  }
+
+  async removePhuongAn(pa: PhuongAnChuaChay) {
+    if (!confirm('Xóa phương án này?')) return;
+    await this.db.deletePhuongAn(pa.id);
+    await this.reloadChildren();
+  }
+
+  async genPhuongAnDocx(pa: PhuongAnChuaChay) {
+    const blob = await this.docx.genPhuongAnChuaChay(this.coSo(), pa);
+    saveAs(blob, `Phuong-an-chua-chay-${pa.soPhuongAn || this.coSo().tenCoSo}.docx`);
+  }
+
   // --- Xuất hồ sơ ---
   exporting = signal(false);
 
@@ -410,6 +591,7 @@ export class CosoDetailComponent implements OnInit {
     const nq = this.noiQuy();
     const doi = this.doiList();
     const pc04 = this.pc04List();
+    const pa = this.phuongAnList();
     const has = (l: LoaiTaiLieu) => tl.some(x => x.loaiTaiLieu === l);
     return [
       { title: '1. Phiếu thông tin cơ sở (PC01)', required: true, ok: !!cs.tenCoSo && !!cs.diaChi && !!cs.nguoiDaiDien },
@@ -434,6 +616,7 @@ export class CosoDetailComponent implements OnInit {
       { title: '8. Thông báo xác minh vụ cháy (nếu có)', required: false, ok: true },
       { title: '9. Biên bản kiểm tra PCCC', required: false, ok: true },
       { title: '10. Biên bản / QĐ vi phạm HC', required: false, ok: true },
+      { title: '11. Phương án chữa cháy cơ sở (Mẫu PC06)', required: true, ok: pa.length > 0 },
     ];
   });
 }

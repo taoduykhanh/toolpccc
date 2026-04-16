@@ -23,6 +23,7 @@ export class BackupService {
         doi_pccc: data.doi_pccc.length,
         noi_quy: data.noi_quy.length,
         pc04: data.pc04.length,
+        phuong_an: data.phuong_an.length,
         files: data.files.length,
       },
     };
@@ -32,6 +33,7 @@ export class BackupService {
     zip.file('doi_pccc.json', JSON.stringify(data.doi_pccc, null, 2));
     zip.file('noi_quy.json', JSON.stringify(data.noi_quy, null, 2));
     zip.file('pc04.json', JSON.stringify(data.pc04, null, 2));
+    zip.file('phuong_an.json', JSON.stringify(data.phuong_an, null, 2));
 
     const filesDir = zip.folder('files')!;
     for (const f of data.files) {
@@ -70,6 +72,7 @@ export class BackupService {
       const doi_pccc = await readJson<any>('doi_pccc.json');
       const noi_quy = await readJson<any>('noi_quy.json');
       const pc04 = await readJson<any>('pc04.json');
+      const phuong_an = await readJson<any>('phuong_an.json');
 
       const files: { id: string; blob: Blob }[] = [];
       const filesFolder = zip.folder('files');
@@ -88,7 +91,7 @@ export class BackupService {
       if (mode === 'replace') {
         await this.db.clearAll();
       }
-      await this.db.bulkImport({ coso, tailieu, doi_pccc, noi_quy, pc04, files });
+      await this.db.bulkImport({ coso, tailieu, doi_pccc, noi_quy, pc04, phuong_an, files });
 
       return {
         ok: true,
@@ -99,6 +102,7 @@ export class BackupService {
           doi_pccc: doi_pccc.length,
           noi_quy: noi_quy.length,
           pc04: pc04.length,
+          phuong_an: phuong_an.length,
           files: files.length,
         },
       };

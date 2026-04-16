@@ -12,7 +12,7 @@ export class BackupComponent implements OnInit {
   private db = inject(DbService);
   private backup = inject(BackupService);
 
-  counts = signal({ coso: 0, tailieu: 0, doi: 0, noiQuy: 0, pc04: 0 });
+  counts = signal({ coso: 0, tailieu: 0, doi: 0, noiQuy: 0, pc04: 0, phuongAn: 0 });
   busy = signal(false);
   message = signal<{ text: string; type: 'success' | 'danger' } | null>(null);
   file = signal<File | null>(null);
@@ -23,12 +23,13 @@ export class BackupComponent implements OnInit {
   }
 
   async reload() {
-    const [coso, tailieu, doi, noiQuy, pc04] = await Promise.all([
+    const [coso, tailieu, doi, noiQuy, pc04, phuongAn] = await Promise.all([
       this.db.listCoSo(),
       this.db.listTaiLieu(),
       this.db.listDoi(),
       this.db.listNoiQuy(),
       this.db.listPC04(),
+      this.db.listPhuongAn(),
     ]);
     this.counts.set({
       coso: coso.length,
@@ -36,6 +37,7 @@ export class BackupComponent implements OnInit {
       doi: doi.length,
       noiQuy: noiQuy.length,
       pc04: pc04.length,
+      phuongAn: phuongAn.length,
     });
   }
 

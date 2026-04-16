@@ -19,6 +19,7 @@ import { BaoCaoPC04 } from '../models/pc04.model';
 import { NoiQuyPCCC, NOI_QUY_MAU_MAC_DINH } from '../models/noi-quy.model';
 import { DoiPCCC } from '../models/doi-pccc.model';
 import { LoaiDoiPCCC, ViTriThanhVienLabel } from '../models/enums';
+import { PhuongAnChuaChay } from '../models/phuong-an.model';
 
 const FONT = 'Times New Roman';
 const SIZE_NORMAL = 26; // 13pt (half-points)
@@ -547,6 +548,183 @@ export class DocxService {
             new Paragraph({
               alignment: AlignmentType.RIGHT,
               children: [textRun(bc.nguoiLapBaoCao || cs.nguoiPhuTrachPCCC || cs.nguoiDaiDien, { bold: true })],
+            }),
+          ],
+        },
+      ],
+    });
+    return Packer.toBlob(doc);
+  }
+
+  async genPhuongAnChuaChay(cs: CoSo, pa: PhuongAnChuaChay): Promise<Blob> {
+    const diaChiFull = [cs.diaChi, cs.xaPhuong, cs.quanHuyen, cs.tinhThanh]
+      .filter(Boolean)
+      .join(', ');
+
+    // A. Đặc điểm cơ sở
+    const phanA: Paragraph[] = [
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        children: [textRun('PHẦN A. ĐẶC ĐIỂM CÓ LIÊN QUAN ĐẾN CÔNG TÁC CHỮA CHÁY', { bold: true })],
+        spacing: { after: 180 },
+      }),
+      para('I. Thông tin chung', { bold: true, align: AlignmentType.LEFT, spacingAfter: 100 }),
+      para(`1. Tên cơ sở: ${cs.tenCoSo}`, { indent: 420 }),
+      para(`2. Địa chỉ: ${diaChiFull}`, { indent: 420 }),
+      para(`3. Người đại diện: ${cs.nguoiDaiDien} - ${cs.chucVuNguoiDaiDien || ''} - ĐT: ${cs.sdtNguoiDaiDien || ''}`, { indent: 420 }),
+      para(`4. Người phụ trách PCCC: ${cs.nguoiPhuTrachPCCC || ''} - ĐT: ${cs.sdtNguoiPhuTrach || ''}`, { indent: 420 }),
+      blankLine(),
+      para('II. Đặc điểm về kiến trúc, xây dựng, giao thông, nguồn nước', { bold: true, align: AlignmentType.LEFT, spacingAfter: 100 }),
+      para(`1. Vị trí địa lý và đặc điểm công trình: ${pa.viTriDiaLy || '......'}`, { indent: 420 }),
+      para(`2. Giao thông tiếp cận (đường, ngõ, lối xe chữa cháy): ${pa.giaoThongTiepCan || '......'}`, { indent: 420 }),
+      para(`3. Nguồn nước chữa cháy: ${pa.nguonNuocChuaChay || '......'}`, { indent: 420 }),
+      para(`4. Đặc điểm kết cấu (số tầng, vật liệu, diện tích, khối tích): ${pa.dacDiemKetCau || '......'}`, { indent: 420 }),
+      blankLine(),
+      para('III. Tính chất, đặc điểm nguy hiểm về cháy, nổ, độc', { bold: true, align: AlignmentType.LEFT, spacingAfter: 100 }),
+      para(pa.tinhChatNguyHiem || 'Cần mô tả chi tiết: loại hàng hóa, nguyên vật liệu, nhiệt độ tự bốc cháy, khả năng lan truyền, khí độc khi cháy...', { indent: 420 }),
+      blankLine(),
+      para('IV. Tổ chức lực lượng, phương tiện PCCC', { bold: true, align: AlignmentType.LEFT, spacingAfter: 100 }),
+      para(`1. Tổng số người thường xuyên: ${pa.soNguoiThuongXuyen ?? cs.soNguoiThuongXuyen ?? '......'} người`, { indent: 420 }),
+      para(`2. Số người ca ngày: ${pa.soNguoiCaNgay ?? '......'}; Ca đêm: ${pa.soNguoiCaDem ?? '......'}`, { indent: 420 }),
+      para(`3. Lực lượng PCCC cơ sở: ${pa.luongPCCCCoSo || '......'}`, { indent: 420 }),
+    ];
+
+    // Thiết bị bảng
+    const thietBiTable = new Table({
+      width: { size: 100, type: WidthType.PERCENTAGE },
+      rows: [
+        new TableRow({
+          children: [
+            new TableCell({ width: { size: 6, type: WidthType.PERCENTAGE }, children: [para('TT', { bold: true, align: AlignmentType.CENTER, spacingAfter: 0 })] }),
+            new TableCell({ width: { size: 44, type: WidthType.PERCENTAGE }, children: [para('Tên thiết bị / phương tiện', { bold: true, align: AlignmentType.CENTER, spacingAfter: 0 })] }),
+            new TableCell({ width: { size: 18, type: WidthType.PERCENTAGE }, children: [para('Số lượng', { bold: true, align: AlignmentType.CENTER, spacingAfter: 0 })] }),
+            new TableCell({ width: { size: 20, type: WidthType.PERCENTAGE }, children: [para('Vị trí', { bold: true, align: AlignmentType.CENTER, spacingAfter: 0 })] }),
+            new TableCell({ width: { size: 12, type: WidthType.PERCENTAGE }, children: [para('Tình trạng', { bold: true, align: AlignmentType.CENTER, spacingAfter: 0 })] }),
+          ],
+        }),
+        ...pa.trangThietBi.map(
+          (tb, i) =>
+            new TableRow({
+              children: [
+                new TableCell({ children: [para(String(i + 1), { align: AlignmentType.CENTER, spacingAfter: 0 })] }),
+                new TableCell({ children: [para(tb.ten, { spacingAfter: 0 })] }),
+                new TableCell({ children: [para(tb.soLuong || '', { align: AlignmentType.CENTER, spacingAfter: 0 })] }),
+                new TableCell({ children: [para(tb.viTri || '', { spacingAfter: 0 })] }),
+                new TableCell({ children: [para(tb.tinhTrang || 'Hoạt động tốt', { spacingAfter: 0 })] }),
+              ],
+            }),
+        ),
+      ],
+    });
+
+    // B. Các tình huống
+    const phanB: Paragraph[] = [
+      new Paragraph({
+        alignment: AlignmentType.CENTER,
+        children: [textRun('PHẦN B. PHƯƠNG ÁN XỬ LÝ TÌNH HUỐNG CHÁY', { bold: true })],
+        spacing: { before: 240, after: 180 },
+      }),
+    ];
+    const thList: (Paragraph | Table)[] = [];
+    pa.tinhHuongGiaDinh.forEach((th, i) => {
+      thList.push(
+        para(`Tình huống ${i + 1}: ${th.tenTinhHuong}`, { bold: true, align: AlignmentType.LEFT, spacingAfter: 100 }),
+        para(`Thời điểm: ${th.thoiGian}`, { italic: true, indent: 420 }),
+        para(`1. Mô tả tình huống: ${th.moTaTinhHuong}`, { indent: 420 }),
+        para(`2. Phương pháp báo động: ${th.phuongPhapBaoDong}`, { indent: 420 }),
+        para(`3. Phương pháp chữa cháy: ${th.phuongPhapChuaChay}`, { indent: 420 }),
+        para(`4. Phân công lực lượng: ${th.phanCongLucLuong}`, { indent: 420 }),
+        para(`5. Huy động lực lượng bên ngoài: ${th.huyDongBenNgoai || '......'}`, { indent: 420 }),
+        para(`6. Chú ý an toàn: ${th.chuYAnToan || '......'}`, { indent: 420, spacingAfter: 240 }),
+      );
+    });
+
+    // Số điện thoại khẩn cấp
+    const sdtTable = new Table({
+      width: { size: 80, type: WidthType.PERCENTAGE },
+      rows: [
+        new TableRow({
+          children: [
+            new TableCell({ children: [para('Đơn vị', { bold: true, align: AlignmentType.CENTER, spacingAfter: 0 })] }),
+            new TableCell({ children: [para('Số điện thoại', { bold: true, align: AlignmentType.CENTER, spacingAfter: 0 })] }),
+          ],
+        }),
+        ...pa.soDienThoaiKhanCap.map(
+          s =>
+            new TableRow({
+              children: [
+                new TableCell({ children: [para(s.donVi, { spacingAfter: 0 })] }),
+                new TableCell({ children: [para(s.sdt, { bold: true, align: AlignmentType.CENTER, spacingAfter: 0 })] }),
+              ],
+            }),
+        ),
+      ],
+    });
+
+    const doc = new Document({
+      creator: 'toolpccc',
+      title: 'Phương án chữa cháy của cơ sở',
+      styles: { default: { document: { run: { font: FONT, size: SIZE_NORMAL } } } },
+      sections: [
+        {
+          properties: defaultPage(),
+          children: [
+            new Paragraph({
+              alignment: AlignmentType.LEFT,
+              children: [textRun((cs.tenDoanhNghiep || cs.tenCoSo).toUpperCase(), { bold: true, size: SIZE_HEADER })],
+              spacing: { after: 60 },
+            }),
+            new Paragraph({
+              alignment: AlignmentType.LEFT,
+              children: [textRun(`Số: ${pa.soPhuongAn || '...../PA-'}...`, { size: SIZE_HEADER })],
+              spacing: { after: 240 },
+            }),
+            ...headerQuocHieu(),
+            new Paragraph({
+              alignment: AlignmentType.RIGHT,
+              children: [textRun('Mẫu số PC06', { italic: true, size: SIZE_HEADER })],
+              spacing: { after: 60 },
+            }),
+            new Paragraph({
+              alignment: AlignmentType.RIGHT,
+              children: [textRun('(Ban hành kèm theo Nghị định số 105/2025/NĐ-CP)', { italic: true, size: SIZE_HEADER })],
+              spacing: { after: 240 },
+            }),
+            new Paragraph({
+              alignment: AlignmentType.CENTER,
+              children: [textRun('PHƯƠNG ÁN CHỮA CHÁY', { bold: true, size: SIZE_TITLE })],
+              spacing: { after: 60 },
+            }),
+            new Paragraph({
+              alignment: AlignmentType.CENTER,
+              children: [textRun(`CỦA CƠ SỞ: ${cs.tenCoSo.toUpperCase()}`, { bold: true })],
+              spacing: { after: 360 },
+            }),
+            ...phanA,
+            para('V. Thống kê phương tiện PCCC hiện có', { bold: true, align: AlignmentType.LEFT, spacingAfter: 100 }),
+            thietBiTable,
+            ...phanB,
+            ...(thList as any[]),
+            para('VII. Số điện thoại cần thông báo khi có sự cố', { bold: true, align: AlignmentType.LEFT, spacingAfter: 100 }),
+            sdtTable,
+            blankLine(),
+            para(`VIII. Lịch thực tập phương án (tối thiểu 1 lần/năm)`, { bold: true, align: AlignmentType.LEFT, spacingAfter: 100 }),
+            para(pa.lichThucTap || 'Cơ sở tổ chức thực tập phương án này ít nhất 01 lần/năm. Biên bản thực tập được lập và lưu hồ sơ PCCC.', { indent: 420 }),
+            blankLine(),
+            para(`${cs.tinhThanh || '.................'}, ${dateFullVn(pa.ngayBanHanh || new Date().toISOString()).toLowerCase()}`, { align: AlignmentType.RIGHT, italic: true }),
+            new Paragraph({
+              alignment: AlignmentType.RIGHT,
+              children: [textRun((pa.chucVuNguoiBanHanh || cs.chucVuNguoiDaiDien || 'NGƯỜI ĐỨNG ĐẦU CƠ SỞ').toUpperCase(), { bold: true })],
+              spacing: { after: 60 },
+            }),
+            new Paragraph({
+              alignment: AlignmentType.RIGHT,
+              children: [textRun('(Ký, ghi rõ họ tên, đóng dấu)', { italic: true, size: SIZE_HEADER })],
+              spacing: { after: 720 },
+            }),
+            new Paragraph({
+              alignment: AlignmentType.RIGHT,
+              children: [textRun(pa.nguoiBanHanh || cs.nguoiDaiDien, { bold: true })],
             }),
           ],
         },
